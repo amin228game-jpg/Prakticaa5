@@ -1,0 +1,245 @@
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+public class Main {
+    public static void main(String[] args) {
+        /* System.out.print("\033[H\033[2J");
+        Employee employee1 = new Employee(" Никитка",  80000);
+        Employee employee2 = new Employee(" Колян", 100000);
+        Employee employee3 = new Employee(" Кизару", 60000);
+        System.out.println(employee1.getStatus());
+        System.out.println(employee2.getStatus());
+        System.out.println(employee3.getStatus());
+         System.out.println("");
+
+        HRManager name_hr  = new HRManager("Даня");
+        System.out.println(name_hr.GetNameHr());
+
+
+
+        System.out.println("Бросок для с1: " + name_hr.applySalaryChange(employee1));
+        System.out.println("Бросок для с2: " + name_hr.applySalaryChange(employee2));
+        System.out.println("Бросок для с3: " + name_hr.applySalaryChange(employee3));
+
+        System.out.println("");
+        System.out.println("Hr: " + name_hr.GetNameHr());
+        System.out.println(employee1.getStatus());
+        System.out.println(employee2.getStatus());
+        System.out.println(employee3.getStatus()); */
+
+        System.out.print("\033[H\033[2J");
+        Arena arena = new Arena();
+
+        Warrior warrior1 = new Warrior("Пон", 100);
+        Warrior warrior2 = new Warrior("Эсканор", 100);
+        Mage mage1 = new Mage("Гарипотер", 80, 50);
+        Mage mage2 = new Mage("ОД", 80, 50);
+
+        arena.addParticipant(warrior1);
+        arena.addParticipant(warrior2);
+        arena.addParticipant(mage1);
+        arena.addParticipant(mage2);
+
+        arena.startBattle();
+        arena.printSurvivors();
+
+        System.out.println("Общее количество боёв: " + Arena.getTotalBattles());
+    }
+}
+
+// Task1
+/* class Employee {
+
+    public String getName() {
+        return name;
+    }
+    
+    public String name;
+    public int salary;
+    public Employee(String name, int salary) {
+        this.name = name;
+        this.salary = salary;
+    }
+
+    public String getStatus() {
+        return "Сотрудник:" + name + ", " + "зарплата: " + salary + " руб";
+    }
+}
+
+
+class HRManager {
+    private String name;
+    public String GetNameHr() {
+        return name;
+    }
+    public HRManager(String name) {
+        this.name = name;
+    }
+    public int rollDice() {
+        Random random = new Random();
+        return  random.nextInt(6) + 1;
+        
+    }
+    public int applySalaryChange(Employee employee) {
+        int x = rollDice();
+        if (x == 3 || x == 6){
+            employee.salary = (int) (employee.salary * 0.8);
+            
+        }
+        return x;
+    }
+
+  
+} */
+
+// Task2
+abstract class Character {
+    private String name;
+    private int health;
+    
+    public Character(String name, int health) {
+        this.name = name;
+        this.health = health;
+    } 
+
+    public String get_name() {
+        return name;
+    }
+
+    public int get_health() {
+        return health;
+    }
+
+    public boolean isAlive() {
+        return health > 0;
+    }
+
+    public void setHealth(int health) {
+        this.health = Math.max(0, health);
+    }
+
+    public abstract void attack(Character target);
+}
+
+class Warrior extends Character {
+
+    public Warrior(String name, int health) {
+        super(name, health); 
+    }
+
+    public void attack(Character target) {
+        int damage = 15;
+
+        if (target instanceof Warrior) {
+            damage = damage / 2; 
+        }
+
+        target.setHealth(target.get_health() - damage);
+        System.out.println("Воин " + get_name() + " атакует " + target.get_name() + "! Урон: " + damage + ".");
+    }
+}
+
+class Mage extends Character {
+    private int mana;
+    private Random random = new Random();
+
+    public Mage(String name, int health, int mana) {
+        super(name, health);
+        this.mana = mana;
+    }
+
+    public int getMana() {
+        return mana;
+    }
+
+    public void setMana(int mana) {
+        this.mana = mana;
+    }
+
+    public void attack(Character target) {
+        if (mana < 10) {
+            System.out.println("Маг " + get_name() + " не может атаковать: мало маны!");
+            return;
+        }
+
+        int damage = random.nextInt(16) + 10; 
+        mana -= 10;
+        target.setHealth(target.get_health() - damage);
+
+        System.out.println("Маг " + get_name() + " атакует " + target.get_name() + "! Урон: " + damage + ". (Осталось маны: " + mana + ")");
+    }
+}
+
+class Arena {
+    private static int totalBattles = 0;
+    private ArrayList<Character> participants;
+
+    public Arena() {
+        this.participants = new ArrayList<>();
+    }
+
+    public void addParticipant(Character c) {
+        participants.add(c);
+    }
+
+    public static int getTotalBattles() {
+        return totalBattles;
+    }
+
+    private List<Character> getAliveParticipants() {
+        List<Character> alive = new ArrayList<>();
+        for (Character c : participants) {
+            if (c.isAlive()) {
+                alive.add(c);
+            }
+        }
+        return alive;
+    }
+
+    public void startBattle() {
+        totalBattles++;
+        Random random = new Random();
+
+        System.out.println("БОЙ НАЧАЛСЯ ");
+
+        while (getAliveParticipants().size() >= 2) {
+            for (Character attacker : participants) {
+                if (getAliveParticipants().size() < 2) {
+                    break;
+                }
+
+                if (!attacker.isAlive()) {
+                    continue; 
+                }
+
+                List<Character> possibleTargets = getAliveParticipants();
+                possibleTargets.remove(attacker);
+
+                if (possibleTargets.isEmpty()) {
+                    break;
+                }
+
+                Character target = possibleTargets.get(random.nextInt(possibleTargets.size()));
+                attacker.attack(target);
+
+                if (!target.isAlive()) {
+                    System.out.println(target.get_name() + " пал в бою.");
+                }
+            }
+        }
+
+        System.out.println("БОЙ ОКОНЧЕН");
+    }
+
+    public void printSurvivors() {
+        List<Character> alive = getAliveParticipants();
+        if (alive.isEmpty()) {
+            System.out.println("Выживших нет.");
+        } else {
+            for (Character c : alive) {
+                System.out.println("Победитель: " + c.get_name() + " (Здоровье: " + c.get_health() + ")!");
+            }
+        }
+    }
+}
